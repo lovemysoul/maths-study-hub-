@@ -1,0 +1,2415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIML Study Hub — All 5 Units</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&family=Lora:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #060b18;
+    --surface: #0d1428;
+    --surface2: #131d35;
+    --border: #1e2d50;
+    --cyan: #00d4ff;
+    --gold: #f5c842;
+    --green: #39d98a;
+    --pink: #ff6b9d;
+    --purple: #a78bfa;
+    --text: #e2eaf7;
+    --muted: #6b80a8;
+    --accent-glow: 0 0 20px rgba(0,212,255,0.25);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Lora', Georgia, serif;
+    min-height: 100vh;
+    display: flex;
+    overflow-x: hidden;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 280px;
+    min-height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0;
+    height: 100vh;
+    overflow-y: auto;
+    z-index: 100;
+    transition: transform 0.3s ease;
+  }
+  .sidebar-logo {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-logo h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: var(--cyan);
+    letter-spacing: 0.04em;
+    line-height: 1.2;
+  }
+  .sidebar-logo p {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    margin-top: 4px;
+    letter-spacing: 0.08em;
+  }
+  .unit-nav { padding: 16px 0; flex: 1; }
+  .unit-btn {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    padding: 10px 20px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.2s;
+    border-left: 3px solid transparent;
+  }
+  .unit-btn:hover { background: var(--surface2); }
+  .unit-btn.active {
+    background: rgba(0,212,255,0.08);
+    border-left-color: var(--cyan);
+  }
+  .unit-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 500;
+    padding: 2px 7px;
+    border-radius: 20px;
+    flex-shrink: 0;
+  }
+  .u1 .unit-badge { background: rgba(0,212,255,0.15); color: var(--cyan); }
+  .u2 .unit-badge { background: rgba(245,200,66,0.15); color: var(--gold); }
+  .u3 .unit-badge { background: rgba(57,217,138,0.15); color: var(--green); }
+  .u4 .unit-badge { background: rgba(255,107,157,0.15); color: var(--pink); }
+  .u5 .unit-badge { background: rgba(167,139,250,0.15); color: var(--purple); }
+  .unit-btn-label {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--muted);
+    transition: color 0.2s;
+  }
+  .unit-btn.active .unit-btn-label,
+  .unit-btn:hover .unit-btn-label { color: var(--text); }
+
+  /* SUB NAVIGATION */
+  .sub-nav {
+    display: none;
+    flex-direction: column;
+    padding: 4px 0 4px 50px;
+    background: rgba(0,0,0,0.2);
+  }
+  .sub-nav.open { display: flex; }
+  .sub-link {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.67rem;
+    color: var(--muted);
+    padding: 5px 8px;
+    cursor: pointer;
+    border-radius: 4px;
+    text-decoration: none;
+    transition: color 0.2s, background 0.2s;
+    display: block;
+  }
+  .sub-link:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+
+  /* MAIN CONTENT */
+  .main {
+    margin-left: 280px;
+    flex: 1;
+    min-height: 100vh;
+    padding: 0;
+  }
+  .unit-panel { display: none; }
+  .unit-panel.active { display: block; }
+
+  /* UNIT HEADER */
+  .unit-header {
+    padding: 48px 48px 32px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    overflow: hidden;
+  }
+  .unit-header::before {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 280px; height: 280px;
+    border-radius: 50%;
+    opacity: 0.04;
+  }
+  .u1-header::before { background: var(--cyan); }
+  .u2-header::before { background: var(--gold); }
+  .u3-header::before { background: var(--green); }
+  .u4-header::before { background: var(--pink); }
+  .u5-header::before { background: var(--purple); }
+
+  .unit-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    margin-bottom: 12px;
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+  }
+  .u1-tag { color: var(--cyan); background: rgba(0,212,255,0.1); border: 1px solid rgba(0,212,255,0.2); }
+  .u2-tag { color: var(--gold); background: rgba(245,200,66,0.1); border: 1px solid rgba(245,200,66,0.2); }
+  .u3-tag { color: var(--green); background: rgba(57,217,138,0.1); border: 1px solid rgba(57,217,138,0.2); }
+  .u4-tag { color: var(--pink); background: rgba(255,107,157,0.1); border: 1px solid rgba(255,107,157,0.2); }
+  .u5-tag { color: var(--purple); background: rgba(167,139,250,0.1); border: 1px solid rgba(167,139,250,0.2); }
+
+  .unit-header h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #fff;
+    margin-bottom: 8px;
+  }
+  .unit-header p {
+    color: var(--muted);
+    font-size: 0.9rem;
+    max-width: 600px;
+    font-style: italic;
+  }
+  .topics-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .topic-chip {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 3px 10px;
+    border-radius: 20px;
+  }
+
+  /* CONTENT AREA */
+  .content-area { padding: 40px 48px; max-width: 900px; }
+
+  /* TOPIC SECTION */
+  .topic-section {
+    margin-bottom: 48px;
+    animation: fadeUp 0.4s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .topic-section:nth-child(2) { animation-delay: 0.06s; }
+  .topic-section:nth-child(3) { animation-delay: 0.12s; }
+  .topic-section:nth-child(4) { animation-delay: 0.18s; }
+  .topic-section:nth-child(5) { animation-delay: 0.24s; }
+
+  .topic-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #fff;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border);
+  }
+  .topic-icon {
+    width: 34px; height: 34px;
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+
+  /* CARD */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--cyan);
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .card.gold h4 { color: var(--gold); }
+  .card.green h4 { color: var(--green); }
+  .card.pink h4 { color: var(--pink); }
+  .card.purple h4 { color: var(--purple); }
+  .card p, .card li { font-size: 0.9rem; line-height: 1.8; color: #c8d5ea; }
+  .card ul, .card ol { padding-left: 20px; }
+  .card li { margin-bottom: 6px; }
+
+  /* FORMULA BOX */
+  .formula-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin: 16px 0;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.88rem;
+    color: var(--gold);
+    line-height: 1.7;
+    position: relative;
+    overflow: hidden;
+  }
+  .formula-box::before {
+    content: 'FORMULA';
+    position: absolute;
+    top: 8px; right: 12px;
+    font-size: 0.58rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+    opacity: 0.6;
+  }
+
+  /* EXAMPLE BOX */
+  .example-box {
+    background: rgba(57,217,138,0.05);
+    border: 1px solid rgba(57,217,138,0.2);
+    border-radius: 10px;
+    padding: 20px;
+    margin: 16px 0;
+  }
+  .example-box .ex-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    color: var(--green);
+    letter-spacing: 0.1em;
+    margin-bottom: 8px;
+  }
+  .example-box p { font-size: 0.88rem; line-height: 1.8; color: #c8d5ea; }
+  .example-box .solution {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid rgba(57,217,138,0.15);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    color: var(--green);
+    line-height: 1.8;
+  }
+
+  /* TABLE */
+  .styled-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.83rem;
+    margin: 16px 0;
+  }
+  .styled-table th {
+    background: var(--surface2);
+    color: var(--cyan);
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+    padding: 10px 14px;
+    text-align: left;
+    border: 1px solid var(--border);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+  }
+  .styled-table td {
+    padding: 9px 14px;
+    border: 1px solid var(--border);
+    color: #c8d5ea;
+    vertical-align: top;
+    line-height: 1.6;
+  }
+  .styled-table tr:nth-child(even) td { background: rgba(255,255,255,0.02); }
+
+  /* KEY POINT */
+  .key-point {
+    display: flex;
+    gap: 12px;
+    padding: 14px 18px;
+    background: rgba(0,212,255,0.05);
+    border-left: 3px solid var(--cyan);
+    border-radius: 0 8px 8px 0;
+    margin: 12px 0;
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: #c8d5ea;
+  }
+  .key-point.gold { background: rgba(245,200,66,0.05); border-left-color: var(--gold); }
+  .key-point.green { background: rgba(57,217,138,0.05); border-left-color: var(--green); }
+  .key-point.pink { background: rgba(255,107,157,0.05); border-left-color: var(--pink); }
+  .key-point.purple { background: rgba(167,139,250,0.05); border-left-color: var(--purple); }
+  .key-point .kp-icon { font-size: 1rem; flex-shrink: 0; margin-top: 2px; }
+
+  /* QUIZ */
+  .quiz-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-top: 32px;
+  }
+  .quiz-section h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gold);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .quiz-q {
+    margin-bottom: 24px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid var(--border);
+  }
+  .quiz-q:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .quiz-q p {
+    font-size: 0.9rem;
+    color: var(--text);
+    margin-bottom: 14px;
+    line-height: 1.7;
+  }
+  .quiz-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .quiz-opt {
+    padding: 10px 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 0.82rem;
+    color: var(--text);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Mono', monospace;
+    text-align: left;
+  }
+  .quiz-opt:hover { border-color: var(--cyan); color: var(--cyan); }
+  .quiz-opt.correct { background: rgba(57,217,138,0.1); border-color: var(--green); color: var(--green); }
+  .quiz-opt.wrong { background: rgba(255,107,157,0.1); border-color: var(--pink); color: var(--pink); }
+  .quiz-opt:disabled { cursor: not-allowed; opacity: 0.7; }
+  .quiz-feedback {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    margin-top: 10px;
+    padding: 8px 12px;
+    border-radius: 6px;
+    display: none;
+  }
+  .quiz-feedback.show { display: block; }
+  .quiz-feedback.correct { background: rgba(57,217,138,0.1); color: var(--green); }
+  .quiz-feedback.wrong { background: rgba(255,107,157,0.1); color: var(--pink); }
+
+  /* CALC */
+  .calc-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+  }
+  .calc-box h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--purple);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .calc-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+  }
+  .calc-row label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    min-width: 100px;
+  }
+  .calc-input {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 7px 12px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    width: 120px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .calc-input:focus { border-color: var(--cyan); }
+  .calc-btn {
+    background: var(--cyan);
+    color: var(--bg);
+    border: none;
+    border-radius: 6px;
+    padding: 8px 18px;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.2s;
+    letter-spacing: 0.04em;
+  }
+  .calc-btn:hover { opacity: 0.85; }
+  .calc-result {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--green);
+    background: rgba(57,217,138,0.07);
+    border: 1px solid rgba(57,217,138,0.2);
+    border-radius: 6px;
+    padding: 10px 14px;
+    margin-top: 10px;
+    display: none;
+    line-height: 1.6;
+  }
+  .calc-result.show { display: block; }
+
+  /* ACCORDION */
+  .accordion { margin-bottom: 12px; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .accordion-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 18px;
+    cursor: pointer;
+    background: var(--surface);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+    transition: background 0.2s;
+  }
+  .accordion-header:hover { background: var(--surface2); }
+  .accordion-arrow { transition: transform 0.3s; font-size: 0.8rem; color: var(--muted); }
+  .accordion-header.open .accordion-arrow { transform: rotate(180deg); }
+  .accordion-body {
+    display: none;
+    padding: 16px 18px;
+    background: rgba(0,0,0,0.3);
+    font-size: 0.87rem;
+    line-height: 1.8;
+    color: #c8d5ea;
+    border-top: 1px solid var(--border);
+  }
+  .accordion-body.open { display: block; }
+
+  /* BINARY CONVERTER */
+  .binary-row { display: flex; gap: 4px; margin: 12px 0; flex-wrap: wrap; }
+  .bit-box {
+    width: 44px; height: 44px;
+    background: var(--bg);
+    border: 2px solid var(--border);
+    border-radius: 6px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    transition: all 0.2s;
+  }
+  .bit-box .bit-val { font-size: 1.1rem; font-weight: 700; color: var(--cyan); }
+  .bit-box .bit-pos { font-size: 0.55rem; color: var(--muted); }
+  .bit-box.on { border-color: var(--cyan); background: rgba(0,212,255,0.08); }
+
+  /* SEATING DIAGRAM */
+  .seat-row { display: flex; gap: 6px; margin: 6px 0; align-items: center; }
+  .seat {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    border: 2px solid;
+    flex-shrink: 0;
+  }
+  .seat.person { background: rgba(0,212,255,0.15); border-color: var(--cyan); color: var(--cyan); }
+  .seat.empty { background: transparent; border-color: var(--border); color: var(--muted); border-style: dashed; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* MENU TOGGLE */
+  .menu-toggle {
+    display: none;
+    position: fixed;
+    top: 16px; left: 16px;
+    z-index: 200;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    color: var(--text);
+    font-size: 1.2rem;
+  }
+
+  /* PROGRESS BAR */
+  .progress-bar-outer {
+    background: var(--border);
+    border-radius: 4px;
+    height: 4px;
+    margin: 6px 0 0;
+  }
+  .progress-bar-inner {
+    background: linear-gradient(90deg, var(--cyan), var(--purple));
+    border-radius: 4px;
+    height: 100%;
+    transition: width 0.5s ease;
+  }
+
+  /* STEP BOX */
+  .steps { counter-reset: step; }
+  .step {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 16px;
+    position: relative;
+  }
+  .step-num {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--cyan);
+    color: var(--bg);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .step-num.gold { background: var(--gold); }
+  .step-num.green { background: var(--green); }
+  .step-body { font-size: 0.88rem; line-height: 1.8; color: #c8d5ea; }
+  .step-body strong { color: var(--text); font-family: 'Syne', sans-serif; }
+
+  /* GRID 2 */
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+
+  @media (max-width: 900px) {
+    .sidebar { transform: translateX(-100%); }
+    .sidebar.open { transform: translateX(0); }
+    .main { margin-left: 0; }
+    .content-area { padding: 24px 20px; }
+    .unit-header { padding: 32px 20px 24px; }
+    .unit-header h2 { font-size: 1.5rem; }
+    .menu-toggle { display: flex; }
+    .quiz-options { grid-template-columns: 1fr; }
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<button class="menu-toggle" onclick="toggleMenu()">☰</button>
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <h1>📐 AIML Study Hub</h1>
+    <p>EVEN SEM 2022–2023 · ALL 5 UNITS</p>
+    <div class="progress-bar-outer">
+      <div class="progress-bar-inner" style="width:20%" id="globalProgress"></div>
+    </div>
+  </div>
+  <div class="unit-nav">
+
+    <button class="unit-btn u1 active" onclick="showUnit(1)">
+      <span class="unit-badge">I</span>
+      <span class="unit-btn-label">Numbers &amp; Numerics</span>
+    </button>
+    <div class="sub-nav open" id="sub1">
+      <a class="sub-link" href="#prime">→ Prime Numbers</a>
+      <a class="sub-link" href="#binary">→ Binary Numbers</a>
+      <a class="sub-link" href="#complex">→ Complex Numbers</a>
+      <a class="sub-link" href="#log">→ Logarithms</a>
+      <a class="sub-link" href="#clocks">→ Clocks &amp; Calendars</a>
+      <a class="sub-link" href="#avg">→ Averages</a>
+      <a class="sub-link" href="#mensuration">→ Mensuration</a>
+      <a class="sub-link" href="#timework">→ Time &amp; Work / Distance</a>
+      <a class="sub-link" href="#seating">→ Seating Arrangement</a>
+    </div>
+
+    <button class="unit-btn u2" onclick="showUnit(2)">
+      <span class="unit-badge">II</span>
+      <span class="unit-btn-label">Algebra</span>
+    </button>
+    <div class="sub-nav" id="sub2">
+      <a class="sub-link" href="#sets">→ Sets &amp; Relations</a>
+      <a class="sub-link" href="#pigeonhole">→ Pigeonhole Principle</a>
+      <a class="sub-link" href="#permcomb">→ Permutations &amp; Combinations</a>
+    </div>
+
+    <button class="unit-btn u3" onclick="showUnit(3)">
+      <span class="unit-badge">III</span>
+      <span class="unit-btn-label">Logical Reasoning</span>
+    </button>
+    <div class="sub-nav" id="sub3">
+      <a class="sub-link" href="#statements">→ Mathematical Statements</a>
+      <a class="sub-link" href="#logical">→ Logical Reasoning</a>
+      <a class="sub-link" href="#coding">→ Coding–Decoding</a>
+    </div>
+
+    <button class="unit-btn u4" onclick="showUnit(4)">
+      <span class="unit-badge">IV</span>
+      <span class="unit-btn-label">Functions &amp; Calculus</span>
+    </button>
+    <div class="sub-nav" id="sub4">
+      <a class="sub-link" href="#domain">→ Domain &amp; Range</a>
+      <a class="sub-link" href="#functype">→ Types of Functions</a>
+      <a class="sub-link" href="#limits">→ Limits</a>
+      <a class="sub-link" href="#tangents">→ Tangents &amp; Normals</a>
+    </div>
+
+    <button class="unit-btn u5" onclick="showUnit(5)">
+      <span class="unit-badge">V</span>
+      <span class="unit-btn-label">Probability</span>
+    </button>
+    <div class="sub-nav" id="sub5">
+      <a class="sub-link" href="#probbasics">→ Probability Basics</a>
+      <a class="sub-link" href="#events">→ Events &amp; Types</a>
+      <a class="sub-link" href="#totalprob">→ Law of Total Probability</a>
+      <a class="sub-link" href="#bayes">→ Bayes' Theorem</a>
+    </div>
+
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main">
+
+<!-- ======================== UNIT 1 ======================== -->
+<div class="unit-panel active" id="unit1">
+  <div class="unit-header u1-header">
+    <div class="unit-tag u1-tag">UNIT I</div>
+    <h2>Numbers, Quantification &amp; Numerical Applications</h2>
+    <p>Foundations of number theory, arithmetic applications, and quantitative reasoning.</p>
+    <div class="topics-grid">
+      <span class="topic-chip">Prime Numbers</span>
+      <span class="topic-chip">Binary Numbers</span>
+      <span class="topic-chip">Complex Numbers</span>
+      <span class="topic-chip">Logarithms</span>
+      <span class="topic-chip">Clock &amp; Calendar</span>
+      <span class="topic-chip">Averages</span>
+      <span class="topic-chip">Mensuration</span>
+      <span class="topic-chip">Time, Work &amp; Distance</span>
+      <span class="topic-chip">Seating Arrangement</span>
+    </div>
+  </div>
+  <div class="content-area">
+
+    <!-- PRIME NUMBERS -->
+    <div class="topic-section" id="prime">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(0,212,255,0.1)">🔢</div>
+        Prime Numbers
+      </div>
+
+      <div class="card">
+        <h4>What is a Prime Number?</h4>
+        <p>A prime number is a natural number <strong>greater than 1</strong> that has <strong>exactly two factors: 1 and itself</strong>. It cannot be divided evenly by any other number.</p>
+        <div class="key-point">
+          <span class="kp-icon">💡</span>
+          <span><strong>1 is NEITHER prime nor composite.</strong> The smallest prime is 2, and it is the <em>only even prime</em>. All other primes are odd.</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>Key Properties</h4>
+        <ul>
+          <li>Every number greater than 1 has at least one prime factor.</li>
+          <li>Every even number greater than 2 can be written as the sum of two primes (Goldbach's Conjecture).</li>
+          <li>Two primes are always coprime (GCD = 1) to each other.</li>
+          <li>Every composite number can be uniquely factored into primes (Fundamental Theorem of Arithmetic).</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h4>How to Check if a Number is Prime</h4>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-body"><strong>Method of 6n ± 1:</strong> Every prime > 3 can be written as 6n+1 or 6n–1 (where n is a natural number). So check: does the number fit this form?</div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-body"><strong>Trial Division:</strong> Divide by all primes up to √n. If none divide evenly, it's prime.</div>
+          </div>
+        </div>
+        <div class="formula-box">
+          6n–1: 5, 11, 17, 23, 29, 41...
+          6n+1: 7, 13, 19, 31, 37, 43...
+          
+          For primes > 40: n² + n + 41 (n = 0,1,2,...39)
+        </div>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">WORKED EXAMPLE</div>
+        <p><strong>Is 53 prime?</strong></p>
+        <div class="solution">
+          6n – 1 = 53<br>
+          6(9) – 1 = 54 – 1 = 53 ✓<br><br>
+          Also √53 ≈ 7.28 → Test: 2, 3, 5, 7 — none divide 53.<br>
+          ∴ 53 IS a prime number.
+        </div>
+      </div>
+
+      <table class="styled-table">
+        <thead>
+          <tr><th>Category</th><th>Prime Numbers</th><th>Composite Numbers</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Definition</td><td>Exactly 2 factors (1 &amp; itself)</td><td>More than 2 factors</td></tr>
+          <tr><td>Example</td><td>2, 3, 5, 7, 11, 13, 17, 19...</td><td>4, 6, 8, 9, 10, 12, 15...</td></tr>
+          <tr><td>Divisibility</td><td>Only by 1 and itself</td><td>By 1, itself, and other factors</td></tr>
+        </tbody>
+      </table>
+
+      <!-- INTERACTIVE: Prime Checker -->
+      <div class="calc-box">
+        <h4>🔍 Interactive Prime Checker</h4>
+        <div class="calc-row">
+          <label>Enter number:</label>
+          <input class="calc-input" type="number" id="primeInput" placeholder="e.g. 97" min="2">
+          <button class="calc-btn" onclick="checkPrime()">Check</button>
+        </div>
+        <div class="calc-result" id="primeResult"></div>
+      </div>
+    </div>
+
+    <!-- BINARY NUMBERS -->
+    <div class="topic-section" id="binary">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(245,200,66,0.1)">💻</div>
+        Binary Numbers
+      </div>
+
+      <div class="card gold">
+        <h4>What is Binary?</h4>
+        <p>Binary is a <strong>Base-2 number system</strong> using only digits <strong>0</strong> and <strong>1</strong> (called bits). Computers use binary because electronic circuits can be ON (1) or OFF (0).</p>
+        <div class="key-point gold">
+          <span class="kp-icon">💡</span>
+          <span>Each position in a binary number represents a power of 2: 2⁰=1, 2¹=2, 2²=4, 2³=8, 2⁴=16...</span>
+        </div>
+      </div>
+
+      <div class="card gold">
+        <h4>Decimal → Binary Conversion</h4>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num gold">1</div>
+            <div class="step-body">Repeatedly <strong>divide by 2</strong> and record the remainders.</div>
+          </div>
+          <div class="step">
+            <div class="step-num gold">2</div>
+            <div class="step-body">Read remainders <strong>bottom to top</strong> (Last remainder = MSB, First = LSB).</div>
+          </div>
+        </div>
+        <div class="example-box">
+          <div class="ex-label">EXAMPLE: Convert 13 to binary</div>
+          <div class="solution">
+            13 ÷ 2 = 6 remainder <strong>1</strong><br>
+             6 ÷ 2 = 3 remainder <strong>0</strong><br>
+             3 ÷ 2 = 1 remainder <strong>1</strong><br>
+             1 ÷ 2 = 0 remainder <strong>1</strong><br><br>
+            Read bottom→top: <strong>1101</strong><sub>2</sub>
+          </div>
+        </div>
+      </div>
+
+      <div class="card gold">
+        <h4>Binary → Decimal Conversion</h4>
+        <p>Multiply each bit by its positional power of 2, then add all results.</p>
+        <div class="formula-box">
+          1101₂ = 1×2³ + 1×2² + 0×2¹ + 1×2⁰
+               = 8   +  4  +  0  +  1  = 13
+        </div>
+      </div>
+
+      <!-- INTERACTIVE BINARY CONVERTER -->
+      <div class="calc-box">
+        <h4>🔄 Interactive Binary Converter</h4>
+        <div class="calc-row">
+          <label>Decimal number:</label>
+          <input class="calc-input" type="number" id="binInput" placeholder="e.g. 25" min="0" max="255">
+          <button class="calc-btn" onclick="toBinary()">Convert</button>
+        </div>
+        <div id="binaryVisual" style="margin-top:10px;display:none">
+          <div style="font-family:'DM Mono',monospace;font-size:0.75rem;color:var(--muted);margin-bottom:8px">Bit visualization:</div>
+          <div class="binary-row" id="bitRow"></div>
+          <div class="calc-result show" id="binResult"></div>
+        </div>
+      </div>
+
+      <table class="styled-table">
+        <thead><tr><th>Decimal</th><th>Binary</th><th>Decimal</th><th>Binary</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td>1</td><td>9</td><td>1001</td></tr>
+          <tr><td>2</td><td>10</td><td>10</td><td>1010</td></tr>
+          <tr><td>3</td><td>11</td><td>12</td><td>1100</td></tr>
+          <tr><td>4</td><td>100</td><td>15</td><td>1111</td></tr>
+          <tr><td>5</td><td>101</td><td>16</td><td>10000</td></tr>
+          <tr><td>8</td><td>1000</td><td>32</td><td>100000</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- COMPLEX NUMBERS -->
+    <div class="topic-section" id="complex">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(167,139,250,0.1)">🌀</div>
+        Complex Numbers
+      </div>
+
+      <div class="card purple">
+        <h4>Definition</h4>
+        <p>A complex number is written as <strong>z = a + ib</strong> where:</p>
+        <ul>
+          <li><strong>a</strong> = Real part (Re z)</li>
+          <li><strong>b</strong> = Imaginary part (Im z)</li>
+          <li><strong>i</strong> = √(–1) called "iota"</li>
+        </ul>
+        <div class="key-point purple">
+          <span class="kp-icon">⚡</span>
+          <span>Since i = √(–1), we get <strong>i² = –1</strong>. This is the foundation of all complex number arithmetic.</span>
+        </div>
+      </div>
+
+      <div class="card purple">
+        <h4>Powers of i (Cycle of 4)</h4>
+        <div class="formula-box">
+          i¹ = i
+          i² = –1
+          i³ = –i
+          i⁴ = 1
+          i⁵ = i  (cycle repeats every 4)
+          
+          Rule: iⁿ → find (n mod 4), then use the cycle above.
+        </div>
+      </div>
+
+      <div class="card purple">
+        <h4>Arithmetic Operations</h4>
+        <div class="formula-box">
+          Addition:       (a+ib) + (c+id) = (a+c) + i(b+d)
+          Subtraction:    (a+ib) – (c+id) = (a–c) + i(b–d)
+          Multiplication: (a+ib)(c+id) = (ac–bd) + i(ad+bc)
+          Division:       (a+ib)/(c+id) = (ac+bd)/(c²+d²) + i(bc–ad)/(c²+d²)
+        </div>
+        <div class="key-point purple">
+          <span class="kp-icon">🔑</span>
+          <span>For division: multiply numerator &amp; denominator by the <strong>conjugate</strong> of the denominator. If denominator = c+id, conjugate = c–id.</span>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">WORKED EXAMPLE</div>
+        <p>Simplify: (7i)(5i)</p>
+        <div class="solution">
+          = 35 × i²<br>
+          = 35 × (–1)<br>
+          = <strong>–35</strong>
+        </div>
+      </div>
+
+      <table class="styled-table">
+        <thead><tr><th>Complex Number</th><th>Real Part (a)</th><th>Imaginary Part (ib)</th></tr></thead>
+        <tbody>
+          <tr><td>–1 + 2i</td><td>–1</td><td>2i</td></tr>
+          <tr><td>7 – 9i</td><td>7</td><td>–9i</td></tr>
+          <tr><td>–6i</td><td>0</td><td>–6i (Purely Imaginary)</td></tr>
+          <tr><td>6</td><td>6</td><td>0 (Purely Real)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- LOGARITHMS -->
+    <div class="topic-section" id="log">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(57,217,138,0.1)">📊</div>
+        Logarithms &amp; Antilogarithms
+      </div>
+
+      <div class="card green">
+        <h4>What is a Logarithm?</h4>
+        <p>A logarithm answers: <em>"To what power must the base be raised to get this number?"</em></p>
+        <div class="formula-box">
+          log_b(x) = n  ⟺  bⁿ = x
+          
+          Example: log₁₀(100) = 2  because  10² = 100
+          Example: log₃(27)  = 3  because  3³  = 27
+        </div>
+        <div class="key-point green">
+          <span class="kp-icon">💡</span>
+          <span><strong>log</strong> (no base written) means <strong>log₁₀</strong> (common log). <strong>ln</strong> means log<sub>e</sub> (natural log, base ≈ 2.718).</span>
+        </div>
+      </div>
+
+      <div class="card green">
+        <h4>Laws of Logarithms</h4>
+        <div class="formula-box">
+          1. Product Rule:       log_b(MN)   = log_b(M) + log_b(N)
+          2. Division Rule:      log_b(M/N)  = log_b(M) – log_b(N)
+          3. Power Rule:         log_b(Mⁿ)   = n × log_b(M)
+          4. Change of Base:     log_b(a)    = log(a) / log(b)
+          5. Base Switch:        log_b(a)    = 1 / log_a(b)
+          6. Identity:           log_b(b)    = 1
+          7. Zero Property:      log_b(1)    = 0
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="example-box">
+          <div class="ex-label">EXAMPLE 1</div>
+          <p>Simplify: log 2 + log 5</p>
+          <div class="solution">
+            = log(2 × 5) = log(10)<br>
+            = <strong>1</strong>
+          </div>
+        </div>
+        <div class="example-box">
+          <div class="ex-label">EXAMPLE 2</div>
+          <p>Simplify: log₃(81)</p>
+          <div class="solution">
+            81 = 3⁴<br>
+            log₃(3⁴) = 4 × log₃(3)<br>
+            = 4 × 1 = <strong>4</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="calc-box">
+        <h4>🧮 Logarithm Calculator</h4>
+        <div class="calc-row">
+          <label>Number (x):</label>
+          <input class="calc-input" type="number" id="logX" placeholder="e.g. 1000" min="0.001" step="any">
+          <label>Base:</label>
+          <input class="calc-input" type="number" id="logBase" placeholder="e.g. 10" min="0.001" step="any" style="width:80px">
+          <button class="calc-btn" onclick="calcLog()">Calculate</button>
+        </div>
+        <div class="calc-result" id="logResult"></div>
+      </div>
+    </div>
+
+    <!-- CLOCKS & CALENDARS -->
+    <div class="topic-section" id="clocks">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(0,212,255,0.1)">🕐</div>
+        Clocks &amp; Calendars
+      </div>
+
+      <div class="card">
+        <h4>Clock Concepts</h4>
+        <ul>
+          <li>A clock face = <strong>360°</strong></li>
+          <li>The minute hand completes 360° in 60 minutes → moves <strong>6° per minute</strong></li>
+          <li>The hour hand completes 360° in 12 hours → moves <strong>0.5° per minute</strong></li>
+          <li>Relative speed of minute hand over hour hand = 6° – 0.5° = <strong>5.5° per minute</strong></li>
+        </ul>
+        <div class="formula-box">
+          Angle between hands at H hours M minutes:
+          θ = |30H – 5.5M| degrees
+          
+          Time for hands to overlap after 12 o'clock:
+          = (60/11) × H minutes past H o'clock
+        </div>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">EXAMPLE: Clock</div>
+        <p>What is the angle between the hands at 3:20?</p>
+        <div class="solution">
+          H = 3, M = 20<br>
+          θ = |30(3) – 5.5(20)| = |90 – 110| = |–20| = <strong>20°</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h4>Calendar Concepts</h4>
+        <ul>
+          <li>Ordinary year: 365 days = 52 weeks + <strong>1 odd day</strong></li>
+          <li>Leap year: 366 days = 52 weeks + <strong>2 odd days</strong></li>
+          <li>Leap year rule: Divisible by 4 <em>but</em> century years must be divisible by 400</li>
+          <li>100 years = 5 odd days, 200 years = 3 odd days, 300 years = 1 odd day, 400 years = 0 odd days</li>
+        </ul>
+        <div class="formula-box">
+          Odd Day Code: Sun=0, Mon=1, Tue=2, Wed=3, Thu=4, Fri=5, Sat=6
+          
+          Leap Year: if (year % 4 == 0 AND year % 100 != 0) OR (year % 400 == 0)
+        </div>
+      </div>
+
+      <div class="calc-box">
+        <h4>🗓️ Leap Year Checker</h4>
+        <div class="calc-row">
+          <label>Enter year:</label>
+          <input class="calc-input" type="number" id="yearInput" placeholder="e.g. 2024" min="1">
+          <button class="calc-btn" onclick="checkLeap()">Check</button>
+        </div>
+        <div class="calc-result" id="leapResult"></div>
+      </div>
+    </div>
+
+    <!-- AVERAGES -->
+    <div class="topic-section" id="avg">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(245,200,66,0.1)">📈</div>
+        Averages
+      </div>
+
+      <div class="card gold">
+        <h4>Types of Averages (Means)</h4>
+        <div class="formula-box">
+          Arithmetic Mean  = (x₁+x₂+...+xₙ) / n = Sum / Count
+          
+          Geometric Mean   = ⁿ√(x₁ × x₂ × ... × xₙ)
+          
+          Harmonic Mean    = n / (1/x₁ + 1/x₂ + ... + 1/xₙ)
+        </div>
+        <div class="key-point gold">
+          <span class="kp-icon">💡</span>
+          <span>For exam questions, <strong>Arithmetic Mean</strong> is usually meant by "average". HM &lt; GM &lt; AM always holds for positive numbers.</span>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">EXAMPLE</div>
+        <p>The average of 5 numbers is 40. If one number is removed, the average becomes 35. What is the removed number?</p>
+        <div class="solution">
+          Sum of 5 numbers = 5 × 40 = 200<br>
+          Sum of remaining 4 = 4 × 35 = 140<br>
+          Removed number = 200 – 140 = <strong>60</strong>
+        </div>
+      </div>
+
+      <div class="calc-box">
+        <h4>📊 Average Calculator</h4>
+        <div class="calc-row">
+          <label>Numbers (comma-separated):</label>
+          <input class="calc-input" type="text" id="avgInput" placeholder="e.g. 10,20,30,40" style="width:220px">
+          <button class="calc-btn" onclick="calcAvg()">Calculate</button>
+        </div>
+        <div class="calc-result" id="avgResult"></div>
+      </div>
+    </div>
+
+    <!-- MENSURATION -->
+    <div class="topic-section" id="mensuration">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(57,217,138,0.1)">📐</div>
+        Mensuration
+      </div>
+
+      <div class="card green">
+        <h4>2D Shapes — Area &amp; Perimeter</h4>
+        <table class="styled-table">
+          <thead><tr><th>Shape</th><th>Area</th><th>Perimeter</th></tr></thead>
+          <tbody>
+            <tr><td>Square (side a)</td><td>a²</td><td>4a</td></tr>
+            <tr><td>Rectangle (l×b)</td><td>l × b</td><td>2(l+b)</td></tr>
+            <tr><td>Circle (radius r)</td><td>πr²</td><td>2πr</td></tr>
+            <tr><td>Triangle (base b, height h)</td><td>½ × b × h</td><td>a+b+c</td></tr>
+            <tr><td>Trapezium (parallel sides a,b; h)</td><td>½h(a+b)</td><td>sum of sides</td></tr>
+            <tr><td>Parallelogram</td><td>base × height</td><td>2(a+b)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card green">
+        <h4>3D Shapes — Volume &amp; Surface Area</h4>
+        <table class="styled-table">
+          <thead><tr><th>Shape</th><th>Volume</th><th>Total Surface Area</th></tr></thead>
+          <tbody>
+            <tr><td>Cube (side a)</td><td>a³</td><td>6a²</td></tr>
+            <tr><td>Cuboid (l,b,h)</td><td>l×b×h</td><td>2(lb+bh+hl)</td></tr>
+            <tr><td>Cylinder (r,h)</td><td>πr²h</td><td>2πr(r+h)</td></tr>
+            <tr><td>Cone (r,h,l)</td><td>⅓πr²h</td><td>πr(r+l)</td></tr>
+            <tr><td>Sphere (r)</td><td>⁴⁄₃πr³</td><td>4πr²</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TIME, WORK & DISTANCE -->
+    <div class="topic-section" id="timework">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(245,200,66,0.1)">⏱️</div>
+        Time, Work &amp; Distance
+      </div>
+
+      <div class="card gold">
+        <h4>Time &amp; Work</h4>
+        <div class="formula-box">
+          If A can do a job in 'n' days → A's 1-day work = 1/n
+          
+          If A and B together finish in T days:
+          1/T = 1/A + 1/B  →  T = AB/(A+B)
+          
+          Work = Rate × Time
+        </div>
+      </div>
+
+      <div class="card gold">
+        <h4>Speed, Distance &amp; Time</h4>
+        <div class="formula-box">
+          Speed = Distance / Time
+          Distance = Speed × Time
+          Time = Distance / Speed
+          
+          Average Speed (two legs, same distance, speeds u and v):
+          = 2uv / (u+v)  ← NOT (u+v)/2 !
+        </div>
+        <div class="key-point gold">
+          <span class="kp-icon">⚠️</span>
+          <span>When converting speed: 1 km/h = 5/18 m/s. To convert m/s to km/h, multiply by 18/5.</span>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">EXAMPLE: Time &amp; Work</div>
+        <p>A does a job in 6 days, B in 12 days. How long if they work together?</p>
+        <div class="solution">
+          T = AB/(A+B) = (6×12)/(6+12) = 72/18 = <strong>4 days</strong>
+        </div>
+      </div>
+
+      <div class="calc-box">
+        <h4>⚙️ Combined Work Calculator</h4>
+        <div class="calc-row">
+          <label>A finishes in (days):</label>
+          <input class="calc-input" type="number" id="workA" placeholder="e.g. 6" min="1">
+        </div>
+        <div class="calc-row">
+          <label>B finishes in (days):</label>
+          <input class="calc-input" type="number" id="workB" placeholder="e.g. 12" min="1">
+          <button class="calc-btn" onclick="calcWork()">Calculate</button>
+        </div>
+        <div class="calc-result" id="workResult"></div>
+      </div>
+    </div>
+
+    <!-- SEATING ARRANGEMENT -->
+    <div class="topic-section" id="seating">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(167,139,250,0.1)">🪑</div>
+        Seating Arrangement
+      </div>
+
+      <div class="card purple">
+        <h4>Types of Seating Problems</h4>
+        <div class="accordion">
+          <div class="accordion-header" onclick="toggleAcc(this)">
+            Linear Arrangement <span class="accordion-arrow">▼</span>
+          </div>
+          <div class="accordion-body">
+            People sit in a straight line. Positions are fixed as Left→Right. Always note who is to the LEFT and who is to the RIGHT of another person. Key assumptions: All face the same direction (usually north).
+            <br><br><strong>Tip:</strong> Draw a line and place people step by step using the given clues.
+          </div>
+        </div>
+        <div class="accordion">
+          <div class="accordion-header" onclick="toggleAcc(this)">
+            Circular Arrangement <span class="accordion-arrow">▼</span>
+          </div>
+          <div class="accordion-body">
+            People sit around a circular table. Positions are relative — there's no absolute left or right. Fix one person to avoid double counting. If facing the center: left = anticlockwise, right = clockwise. If facing outward: it reverses.
+          </div>
+        </div>
+        <div class="accordion">
+          <div class="accordion-header" onclick="toggleAcc(this)">
+            Complex Arrangement <span class="accordion-arrow">▼</span>
+          </div>
+          <div class="accordion-body">
+            Multiple rows or mixed conditions. Usually needs a grid or table to map out positions. Always start with the most definitive clue and work from there.
+          </div>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">EXAMPLE: Linear Arrangement</div>
+        <p>5 people: A, B, C, D, E sit in a row. B is to the right of A. C is to the left of A. D is at one end. Who sits in the middle?</p>
+        <div class="solution">
+          D _ _ _ _  (D at left end)<br>
+          C is left of A, B is right of A → C-A-B<br>
+          D, C, <strong>A</strong>, B, E → A sits in the middle (3rd position)
+        </div>
+      </div>
+    </div>
+
+    <!-- QUIZ UNIT 1 -->
+    <div class="quiz-section">
+      <h3>🎯 Unit I — Quick Quiz</h3>
+
+      <div class="quiz-q" id="qq1">
+        <p><strong>Q1.</strong> Which of the following is a prime number?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQ('qq1',this,'wrong')">A) 91</button>
+          <button class="quiz-opt" onclick="checkQ('qq1',this,'correct')">B) 97</button>
+          <button class="quiz-opt" onclick="checkQ('qq1',this,'wrong')">C) 87</button>
+          <button class="quiz-opt" onclick="checkQ('qq1',this,'wrong')">D) 51</button>
+        </div>
+        <div class="quiz-feedback" id="fb-qq1"></div>
+      </div>
+
+      <div class="quiz-q" id="qq2">
+        <p><strong>Q2.</strong> Convert decimal 19 to binary.</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQ('qq2',this,'wrong')">A) 10011</button>
+          <button class="quiz-opt" onclick="checkQ('qq2',this,'correct')">B) 10011</button>
+          <button class="quiz-opt" onclick="checkQ('qq2',this,'wrong')">C) 11001</button>
+          <button class="quiz-opt" onclick="checkQ('qq2',this,'wrong')">D) 10111</button>
+        </div>
+        <div class="quiz-feedback" id="fb-qq2"></div>
+      </div>
+
+      <div class="quiz-q" id="qq3">
+        <p><strong>Q3.</strong> log₁₀(1000) = ?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQ('qq3',this,'wrong')">A) 2</button>
+          <button class="quiz-opt" onclick="checkQ('qq3',this,'correct')">B) 3</button>
+          <button class="quiz-opt" onclick="checkQ('qq3',this,'wrong')">C) 4</button>
+          <button class="quiz-opt" onclick="checkQ('qq3',this,'wrong')">D) 10</button>
+        </div>
+        <div class="quiz-feedback" id="fb-qq3"></div>
+      </div>
+
+      <div class="quiz-q" id="qq4">
+        <p><strong>Q4.</strong> A and B can finish work in 10 and 15 days. Working together, they finish in how many days?</p>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="checkQ('qq4',this,'wrong')">A) 5 days</button>
+          <button class="quiz-opt" onclick="checkQ('qq4',this,'correct')">B) 6 days</button>
+          <button class="quiz-opt" onclick="checkQ('qq4',this,'wrong')">C) 7.5 days</button>
+          <button class="quiz-opt" onclick="checkQ('qq4',this,'wrong')">D) 8 days</button>
+        </div>
+        <div class="quiz-feedback" id="fb-qq4"></div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ======================== UNIT 2 ======================== -->
+<div class="unit-panel" id="unit2">
+  <div class="unit-header u2-header">
+    <div class="unit-tag u2-tag">UNIT II</div>
+    <h2>Algebra</h2>
+    <p>Sets, relations, the Pigeonhole Principle, Permutations and Combinations.</p>
+    <div class="topics-grid">
+      <span class="topic-chip">Sets &amp; Relations</span>
+      <span class="topic-chip">Pigeonhole Principle</span>
+      <span class="topic-chip">Permutations</span>
+      <span class="topic-chip">Combinations</span>
+      <span class="topic-chip">Factorials</span>
+    </div>
+  </div>
+  <div class="content-area">
+
+    <div class="topic-section" id="sets">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(245,200,66,0.1)">🔷</div>
+        Sets &amp; Relations
+      </div>
+
+      <div class="card gold">
+        <h4>Set Basics</h4>
+        <p>A <strong>set</strong> is a well-defined collection of distinct objects called elements.</p>
+        <div class="formula-box">
+          Union:         A ∪ B  = elements in A OR B (or both)
+          Intersection:  A ∩ B  = elements in BOTH A and B
+          Difference:    A – B  = elements in A but NOT in B
+          Complement:    A'     = elements NOT in A (in Universal set)
+          
+          n(A ∪ B) = n(A) + n(B) – n(A ∩ B)  [Inclusion-Exclusion]
+        </div>
+      </div>
+
+      <div class="card gold">
+        <h4>Types of Relations</h4>
+        <table class="styled-table">
+          <thead><tr><th>Type</th><th>Condition</th></tr></thead>
+          <tbody>
+            <tr><td>Reflexive</td><td>(a, a) ∈ R for every a in A</td></tr>
+            <tr><td>Symmetric</td><td>If (a,b) ∈ R → (b,a) ∈ R</td></tr>
+            <tr><td>Transitive</td><td>If (a,b) ∈ R and (b,c) ∈ R → (a,c) ∈ R</td></tr>
+            <tr><td>Equivalence</td><td>Reflexive + Symmetric + Transitive</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">EXAMPLE: Inclusion-Exclusion</div>
+        <p>In a class of 50 students: 30 like Math, 25 like Science, 10 like both. How many like at least one subject?</p>
+        <div class="solution">
+          n(M ∪ S) = n(M) + n(S) – n(M ∩ S)<br>
+          = 30 + 25 – 10 = <strong>45 students</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="topic-section" id="pigeonhole">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(245,200,66,0.1)">🕊️</div>
+        Pigeonhole Principle
+      </div>
+
+      <div class="card gold">
+        <h4>The Principle</h4>
+        <p>If <strong>n+1 (or more) objects</strong> are placed into <strong>n pigeonholes</strong>, then at least one pigeonhole contains <strong>2 or more</strong> objects.</p>
+        <div class="key-point gold">
+          <span class="kp-icon">🐦</span>
+          <span>Generalized: If N objects are in k holes, at least one hole has ⌈N/k⌉ objects (ceiling division).</span>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">EXAMPLE</div>
+        <p>How many students must be in a class to guarantee at least 3 share the same birth month?</p>
+        <div class="solution">
+          Pigeonholes = 12 months<br>
+          Minimum for 3 per hole = 2×12 + 1 = <strong>25 students</strong>
+        </div>
+      </div>
+
+      <div class="card gold">
+        <h4>Real-World Applications</h4>
+        <ul>
+          <li>In any group of 13 people, at least 2 share a birth month.</li>
+          <li>In any group of 367 people, at least 2 share a birthday.</li>
+          <li>In a drawer with 10 red &amp; 10 blue socks, you need to pick 3 to guarantee a matching pair.</li>
+          <li>In any sequence of n²+1 distinct numbers, there exists a monotone subsequence of length n+1.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="topic-section" id="permcomb">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(245,200,66,0.1)">🔢</div>
+        Permutations &amp; Combinations
+      </div>
+
+      <div class="card gold">
+        <h4>Factorial</h4>
+        <div class="formula-box">
+          n! = n × (n–1) × (n–2) × ... × 2 × 1
+          0! = 1  (by definition)
+          
+          5! = 5×4×3×2×1 = 120
+          7! = 5040
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card gold">
+          <h4>Permutation (nPr)</h4>
+          <p>Ordered arrangement of r items from n. <strong>ORDER MATTERS.</strong></p>
+          <div class="formula-box">
+            nPr = n! / (n–r)!
+            
+            5P3 = 5!/(5-3)!
+                = 120/2 = 60
+          </div>
+        </div>
+        <div class="card gold">
+          <h4>Combination (nCr)</h4>
+          <p>Selection of r items from n. <strong>ORDER DOESN'T MATTER.</strong></p>
+          <div class="formula-box">
+            nCr = n! / (r! × (n–r)!)
+            
+            5C3 = 5!/(3!×2!)
+                = 120/12 = 10
+          </div>
+        </div>
+      </div>
+
+      <div class="key-point gold">
+        <span class="kp-icon">🔑</span>
+        <span><strong>Permutation</strong> = choosing AND arranging (like a password). <strong>Combination</strong> = choosing only (like a committee). nCr = nPr / r!</span>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">EXAMPLE</div>
+        <p>How many ways can a president and vice-president be chosen from 10 people?</p>
+        <div class="solution">
+          Order matters (president ≠ VP) → Permutation<br>
+          10P2 = 10! / (10–2)! = 10!/8! = 10×9 = <strong>90 ways</strong>
+        </div>
+      </div>
+
+      <div class="calc-box">
+        <h4>🔄 nPr / nCr Calculator</h4>
+        <div class="calc-row">
+          <label>n (total):</label>
+          <input class="calc-input" type="number" id="permN" placeholder="e.g. 10" min="0">
+          <label>r (select):</label>
+          <input class="calc-input" type="number" id="permR" placeholder="e.g. 3" min="0">
+          <button class="calc-btn" onclick="calcPerm()">Calculate</button>
+        </div>
+        <div class="calc-result" id="permResult"></div>
+      </div>
+
+      <!-- QUIZ UNIT 2 -->
+      <div class="quiz-section">
+        <h3>🎯 Unit II — Quick Quiz</h3>
+        <div class="quiz-q" id="qq5">
+          <p><strong>Q1.</strong> How many ways can you arrange the letters of "CAT"?</p>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="checkQ('qq5',this,'wrong')">A) 3</button>
+            <button class="quiz-opt" onclick="checkQ('qq5',this,'correct')">B) 6</button>
+            <button class="quiz-opt" onclick="checkQ('qq5',this,'wrong')">C) 9</button>
+            <button class="quiz-opt" onclick="checkQ('qq5',this,'wrong')">D) 12</button>
+          </div>
+          <div class="quiz-feedback" id="fb-qq5"></div>
+        </div>
+        <div class="quiz-q" id="qq6">
+          <p><strong>Q2.</strong> What is 6C2?</p>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="checkQ('qq6',this,'wrong')">A) 12</button>
+            <button class="quiz-opt" onclick="checkQ('qq6',this,'correct')">B) 15</button>
+            <button class="quiz-opt" onclick="checkQ('qq6',this,'wrong')">C) 30</button>
+            <button class="quiz-opt" onclick="checkQ('qq6',this,'wrong')">D) 36</button>
+          </div>
+          <div class="quiz-feedback" id="fb-qq6"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== UNIT 3 ======================== -->
+<div class="unit-panel" id="unit3">
+  <div class="unit-header u3-header">
+    <div class="unit-tag u3-tag">UNIT III</div>
+    <h2>Mathematical &amp; Logical Reasoning</h2>
+    <p>Statements, propositions, logical connectives, and coding-decoding puzzles.</p>
+    <div class="topics-grid">
+      <span class="topic-chip">Statements &amp; Connectives</span>
+      <span class="topic-chip">Truth Tables</span>
+      <span class="topic-chip">Logical Reasoning</span>
+      <span class="topic-chip">Coding–Decoding</span>
+    </div>
+  </div>
+  <div class="content-area">
+
+    <div class="topic-section" id="statements">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(57,217,138,0.1)">📋</div>
+        Mathematical Statements
+      </div>
+
+      <div class="card green">
+        <h4>What is a Statement?</h4>
+        <p>A mathematically acceptable statement is a sentence that is either <strong>TRUE</strong> or <strong>FALSE</strong>, but not both.</p>
+        <table class="styled-table">
+          <thead><tr><th>Statement?</th><th>Example</th><th>Why?</th></tr></thead>
+          <tbody>
+            <tr><td>✅ Yes</td><td>"2 + 2 = 4"</td><td>Clearly True</td></tr>
+            <tr><td>✅ Yes</td><td>"All primes are odd"</td><td>Clearly False (2 is even)</td></tr>
+            <tr><td>❌ No</td><td>"How are you?"</td><td>Question, not T/F</td></tr>
+            <tr><td>❌ No</td><td>"x + 1 = 5"</td><td>Depends on x (open sentence)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card green">
+        <h4>Logical Connectives</h4>
+        <table class="styled-table">
+          <thead><tr><th>Connective</th><th>Symbol</th><th>Words Used</th><th>True When</th></tr></thead>
+          <tbody>
+            <tr><td>Conjunction</td><td>p ∧ q</td><td>"and"</td><td>BOTH p and q are True</td></tr>
+            <tr><td>Disjunction</td><td>p ∨ q</td><td>"or"</td><td>At least ONE is True</td></tr>
+            <tr><td>Negation</td><td>¬p</td><td>"not"</td><td>p is False</td></tr>
+            <tr><td>Implication</td><td>p → q</td><td>"if p then q"</td><td>False ONLY when p=T, q=F</td></tr>
+            <tr><td>Biconditional</td><td>p ↔ q</td><td>"if and only if"</td><td>p and q have same value</td></tr>
+          </tbody>
+        </table>
+        <div class="key-point green">
+          <span class="kp-icon">💡</span>
+          <span>For <strong>p → q</strong> (implication), the only FALSE case is when the premise (p) is TRUE but the conclusion (q) is FALSE. "If it rains, the ground is wet" — only fails if it rains but the ground is dry.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="topic-section" id="logical">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(57,217,138,0.1)">🧠</div>
+        Logical Reasoning
+      </div>
+
+      <div class="card green">
+        <h4>Steps to Solve Logical Reasoning</h4>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num green">1</div>
+            <div class="step-body"><strong>Read carefully</strong> — identify all given conditions/clues.</div>
+          </div>
+          <div class="step">
+            <div class="step-num green">2</div>
+            <div class="step-body"><strong>Start with definitive clues</strong> — the ones that fix a position or fact with certainty.</div>
+          </div>
+          <div class="step">
+            <div class="step-num green">3</div>
+            <div class="step-body"><strong>Eliminate impossibilities</strong> — use the "not" conditions to cross off options.</div>
+          </div>
+          <div class="step">
+            <div class="step-num green">4</div>
+            <div class="step-body"><strong>Build step-by-step</strong> — place each element using the remaining clues.</div>
+          </div>
+          <div class="step">
+            <div class="step-num green">5</div>
+            <div class="step-body"><strong>Verify</strong> — check all conditions are satisfied by your answer.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card green">
+        <h4>Syllogisms (Deductive Reasoning)</h4>
+        <div class="formula-box">
+          All A are B.  (Major Premise)
+          All B are C.  (Minor Premise)
+          ∴ All A are C. (Conclusion — VALID)
+          
+          Some A are B.
+          All B are C.
+          ∴ Some A are C. (VALID)
+          
+          No A is B.
+          All C is A.
+          ∴ No C is B. (VALID)
+        </div>
+      </div>
+    </div>
+
+    <div class="topic-section" id="coding">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(57,217,138,0.1)">🔐</div>
+        Coding &amp; Decoding
+      </div>
+
+      <div class="card green">
+        <h4>Types of Coding</h4>
+        <div class="accordion">
+          <div class="accordion-header" onclick="toggleAcc(this)">
+            Letter Substitution <span class="accordion-arrow">▼</span>
+          </div>
+          <div class="accordion-body">
+            Letters are replaced by other letters according to a pattern.<br><br>
+            <strong>Example:</strong> If A=Z, B=Y, C=X... (Reverse alphabet), then "CAT" becomes "XZG".<br><br>
+            Common patterns: +n shift (Caesar cipher), reverse, mirror alphabet.
+          </div>
+        </div>
+        <div class="accordion">
+          <div class="accordion-header" onclick="toggleAcc(this)">
+            Number Coding <span class="accordion-arrow">▼</span>
+          </div>
+          <div class="accordion-body">
+            Letters replaced by numbers.<br><br>
+            <strong>Example:</strong> A=1, B=2, ..., Z=26. Or reverse: A=26, Z=1.<br><br>
+            So "CAT" = 3+1+20 = 24 (using A=1 system)
+          </div>
+        </div>
+        <div class="accordion">
+          <div class="accordion-header" onclick="toggleAcc(this)">
+            Word Coding <span class="accordion-arrow">▼</span>
+          </div>
+          <div class="accordion-body">
+            Words are coded as other words. Find the pattern by comparing two pairs.<br><br>
+            <strong>Example:</strong> If "MANGO" is coded as "NBOQP", each letter is shifted by +1.<br>
+            M→N, A→B, N→O, G→H, O→P → So "APPLE" = "BQQMF"
+          </div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE CAESAR CIPHER -->
+      <div class="calc-box">
+        <h4>🔐 Caesar Cipher Encoder/Decoder</h4>
+        <div class="calc-row">
+          <label>Text:</label>
+          <input class="calc-input" type="text" id="cipherText" placeholder="Enter text" style="width:200px">
+          <label>Shift:</label>
+          <input class="calc-input" type="number" id="cipherShift" placeholder="e.g. 3" min="1" max="25" style="width:80px">
+        </div>
+        <div class="calc-row">
+          <button class="calc-btn" onclick="cipherEncode()">Encode</button>
+          <button class="calc-btn" onclick="cipherDecode()" style="background:var(--green);color:var(--bg)">Decode</button>
+        </div>
+        <div class="calc-result" id="cipherResult"></div>
+      </div>
+
+      <!-- QUIZ UNIT 3 -->
+      <div class="quiz-section">
+        <h3>🎯 Unit III — Quick Quiz</h3>
+        <div class="quiz-q" id="qq7">
+          <p><strong>Q1.</strong> In a code: "APPLE" → "BQQMF". How is "MANGO" coded?</p>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="checkQ('qq7',this,'wrong')">A) LZMFN</button>
+            <button class="quiz-opt" onclick="checkQ('qq7',this,'correct')">B) NBOQP</button>
+            <button class="quiz-opt" onclick="checkQ('qq7',this,'wrong')">C) OCRHS</button>
+            <button class="quiz-opt" onclick="checkQ('qq7',this,'wrong')">D) MANGO</button>
+          </div>
+          <div class="quiz-feedback" id="fb-qq7"></div>
+        </div>
+        <div class="quiz-q" id="qq8">
+          <p><strong>Q2.</strong> "p → q" is FALSE only when:</p>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="checkQ('qq8',this,'wrong')">A) p=F, q=T</button>
+            <button class="quiz-opt" onclick="checkQ('qq8',this,'correct')">B) p=T, q=F</button>
+            <button class="quiz-opt" onclick="checkQ('qq8',this,'wrong')">C) p=F, q=F</button>
+            <button class="quiz-opt" onclick="checkQ('qq8',this,'wrong')">D) p=T, q=T</button>
+          </div>
+          <div class="quiz-feedback" id="fb-qq8"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== UNIT 4 ======================== -->
+<div class="unit-panel" id="unit4">
+  <div class="unit-header u4-header">
+    <div class="unit-tag u4-tag">UNIT IV</div>
+    <h2>Functions &amp; Calculus</h2>
+    <p>Domain, range, types of functions, limits, tangents and normals.</p>
+    <div class="topics-grid">
+      <span class="topic-chip">Domain &amp; Range</span>
+      <span class="topic-chip">Types of Functions</span>
+      <span class="topic-chip">Trigonometric Functions</span>
+      <span class="topic-chip">Limits</span>
+      <span class="topic-chip">Tangents &amp; Normals</span>
+    </div>
+  </div>
+  <div class="content-area">
+
+    <div class="topic-section" id="domain">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(255,107,157,0.1)">📏</div>
+        Domain &amp; Range
+      </div>
+
+      <div class="card pink">
+        <h4>What is a Function?</h4>
+        <p>A function f: A → B assigns to each element of set A exactly one element of set B.</p>
+        <div class="formula-box">
+          Domain   = all valid INPUT values (set A)
+          Range    = all OUTPUT values actually produced
+          Codomain = all POSSIBLE output values (set B)
+        </div>
+      </div>
+
+      <div class="card pink">
+        <h4>Finding Domain — Common Rules</h4>
+        <table class="styled-table">
+          <thead><tr><th>Expression</th><th>Domain Restriction</th></tr></thead>
+          <tbody>
+            <tr><td>1/(x–a)</td><td>x ≠ a (denominator ≠ 0)</td></tr>
+            <tr><td>√(x–a)</td><td>x ≥ a (no negative under square root)</td></tr>
+            <tr><td>log(x–a)</td><td>x > a (log requires positive input)</td></tr>
+            <tr><td>1/√(x–a)</td><td>x > a (both conditions combined)</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">EXAMPLE</div>
+        <p>Find the domain of f(x) = √(x–3) / (x–5)</p>
+        <div class="solution">
+          Condition 1: x–3 ≥ 0 → x ≥ 3<br>
+          Condition 2: x–5 ≠ 0 → x ≠ 5<br>
+          Domain = [3, ∞) – {5} = <strong>[3,5) ∪ (5,∞)</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="topic-section" id="functype">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(255,107,157,0.1)">🔀</div>
+        Types of Functions
+      </div>
+
+      <div class="grid-2">
+        <div class="card pink">
+          <h4>By Mapping</h4>
+          <ul>
+            <li><strong>One-One (Injective):</strong> Each output has at most one input. f(a)=f(b) ⟹ a=b</li>
+            <li><strong>Onto (Surjective):</strong> Every element in codomain is achieved</li>
+            <li><strong>Bijective:</strong> Both one-one AND onto (invertible)</li>
+          </ul>
+        </div>
+        <div class="card pink">
+          <h4>Special Functions</h4>
+          <ul>
+            <li><strong>Even Function:</strong> f(–x) = f(x) [symmetric about y-axis]</li>
+            <li><strong>Odd Function:</strong> f(–x) = –f(x) [symmetric about origin]</li>
+            <li><strong>Periodic:</strong> f(x+T) = f(x) for all x</li>
+            <li><strong>Modulus:</strong> |x| = x if x≥0, –x if x&lt;0</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card pink">
+        <h4>Key Trigonometric Functions</h4>
+        <table class="styled-table">
+          <thead><tr><th>Function</th><th>Domain</th><th>Range</th><th>Period</th></tr></thead>
+          <tbody>
+            <tr><td>sin x</td><td>ℝ (all reals)</td><td>[–1, 1]</td><td>2π</td></tr>
+            <tr><td>cos x</td><td>ℝ</td><td>[–1, 1]</td><td>2π</td></tr>
+            <tr><td>tan x</td><td>ℝ – {(2n+1)π/2}</td><td>ℝ</td><td>π</td></tr>
+            <tr><td>cosec x</td><td>ℝ – {nπ}</td><td>(–∞,–1] ∪ [1,∞)</td><td>2π</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card pink">
+        <h4>Composite Functions</h4>
+        <p>If f: A→B and g: B→C, then gof (g composed with f) is defined as:</p>
+        <div class="formula-box">
+          (gof)(x) = g(f(x))
+          
+          Example: f(x) = x+2, g(x) = x²
+          (gof)(x) = g(f(x)) = g(x+2) = (x+2)²
+          (fog)(x) = f(g(x)) = f(x²) = x²+2
+          Note: gof ≠ fog in general!
+        </div>
+      </div>
+    </div>
+
+    <div class="topic-section" id="limits">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(255,107,157,0.1)">∞</div>
+        Limits
+      </div>
+
+      <div class="card pink">
+        <h4>Concept of a Limit</h4>
+        <p>The limit of f(x) as x approaches a is the value f(x) gets closer to, as x gets closer (but not equal) to a.</p>
+        <div class="formula-box">
+          lim[x→a] f(x) = L
+          
+          Left-hand limit:  lim[x→a⁻] f(x)
+          Right-hand limit: lim[x→a⁺] f(x)
+          
+          Limit exists only if LHL = RHL = L
+        </div>
+      </div>
+
+      <div class="card pink">
+        <h4>Standard Limit Formulas</h4>
+        <div class="formula-box">
+          lim[x→0] sin(x)/x = 1
+          lim[x→0] (1–cos x)/x = 0
+          lim[x→0] (eˣ–1)/x = 1
+          lim[x→0] log(1+x)/x = 1
+          lim[x→a] (xⁿ–aⁿ)/(x–a) = n·aⁿ⁻¹
+          lim[x→∞] (1 + 1/x)ˣ = e
+        </div>
+      </div>
+
+      <div class="card pink">
+        <h4>L'Hôpital's Rule</h4>
+        <p>If lim f(x)/g(x) gives 0/0 or ∞/∞ (indeterminate form), then:</p>
+        <div class="formula-box">
+          lim[x→a] f(x)/g(x) = lim[x→a] f'(x)/g'(x)
+          
+          (Differentiate numerator and denominator separately, then take limit)
+        </div>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">EXAMPLE</div>
+        <p>Find: lim[x→2] (x²–4)/(x–2)</p>
+        <div class="solution">
+          Direct sub: (4–4)/(2–2) = 0/0 → indeterminate<br>
+          Factor: (x²–4) = (x+2)(x–2)<br>
+          Simplify: (x+2)(x–2)/(x–2) = x+2<br>
+          lim[x→2] (x+2) = 2+2 = <strong>4</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="topic-section" id="tangents">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(255,107,157,0.1)">📐</div>
+        Tangents &amp; Normals
+      </div>
+
+      <div class="card pink">
+        <h4>Key Concepts</h4>
+        <p>For a curve y = f(x), at a point P(x₀, y₀):</p>
+        <div class="formula-box">
+          Slope of tangent  = dy/dx at (x₀,y₀) = m
+          Slope of normal   = –1/m  (perpendicular to tangent)
+          
+          Equation of tangent: y – y₀ = m(x – x₀)
+          Equation of normal:  y – y₀ = (–1/m)(x – x₀)
+        </div>
+        <div class="key-point pink">
+          <span class="kp-icon">💡</span>
+          <span>If the tangent is horizontal (slope = 0), it's a maximum or minimum. If vertical (slope → ∞), the normal is horizontal.</span>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">EXAMPLE</div>
+        <p>Find the tangent to y = x² at the point (2, 4).</p>
+        <div class="solution">
+          dy/dx = 2x<br>
+          At x=2: slope m = 2(2) = 4<br>
+          Tangent: y – 4 = 4(x – 2)<br>
+          y = 4x – 8 + 4<br>
+          <strong>y = 4x – 4</strong>
+        </div>
+      </div>
+
+      <!-- QUIZ UNIT 4 -->
+      <div class="quiz-section">
+        <h3>🎯 Unit IV — Quick Quiz</h3>
+        <div class="quiz-q" id="qq9">
+          <p><strong>Q1.</strong> Domain of f(x) = 1/√(x–2) is:</p>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="checkQ('qq9',this,'wrong')">A) x ≥ 2</button>
+            <button class="quiz-opt" onclick="checkQ('qq9',this,'correct')">B) x > 2</button>
+            <button class="quiz-opt" onclick="checkQ('qq9',this,'wrong')">C) x ≤ 2</button>
+            <button class="quiz-opt" onclick="checkQ('qq9',this,'wrong')">D) All reals</button>
+          </div>
+          <div class="quiz-feedback" id="fb-qq9"></div>
+        </div>
+        <div class="quiz-q" id="qq10">
+          <p><strong>Q2.</strong> lim[x→0] sin(x)/x = ?</p>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="checkQ('qq10',this,'wrong')">A) 0</button>
+            <button class="quiz-opt" onclick="checkQ('qq10',this,'correct')">B) 1</button>
+            <button class="quiz-opt" onclick="checkQ('qq10',this,'wrong')">C) ∞</button>
+            <button class="quiz-opt" onclick="checkQ('qq10',this,'wrong')">D) π</button>
+          </div>
+          <div class="quiz-feedback" id="fb-qq10"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================== UNIT 5 ======================== -->
+<div class="unit-panel" id="unit5">
+  <div class="unit-header u5-header">
+    <div class="unit-tag u5-tag">UNIT V</div>
+    <h2>Probability</h2>
+    <p>Random experiments, events, independence, total probability, and Bayes' Theorem.</p>
+    <div class="topics-grid">
+      <span class="topic-chip">Sample Space</span>
+      <span class="topic-chip">Events</span>
+      <span class="topic-chip">Independent Events</span>
+      <span class="topic-chip">Conditional Probability</span>
+      <span class="topic-chip">Total Probability</span>
+      <span class="topic-chip">Bayes' Theorem</span>
+    </div>
+  </div>
+  <div class="content-area">
+
+    <div class="topic-section" id="probbasics">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(167,139,250,0.1)">🎲</div>
+        Probability Basics
+      </div>
+
+      <div class="card purple">
+        <h4>Core Definitions</h4>
+        <table class="styled-table">
+          <thead><tr><th>Term</th><th>Definition</th><th>Example</th></tr></thead>
+          <tbody>
+            <tr><td>Random Experiment</td><td>A trial with unpredictable outcome</td><td>Tossing a coin</td></tr>
+            <tr><td>Sample Space (S)</td><td>Set of ALL possible outcomes</td><td>{H, T}</td></tr>
+            <tr><td>Event (E)</td><td>A subset of the sample space</td><td>{H} (getting heads)</td></tr>
+            <tr><td>Probability</td><td>P(E) = favorable / total</td><td>P(H) = 1/2</td></tr>
+          </tbody>
+        </table>
+        <div class="formula-box">
+          P(E) = Number of favorable outcomes / Total number of outcomes
+          
+          Always: 0 ≤ P(E) ≤ 1
+          P(S) = 1  (certain event)
+          P(∅) = 0  (impossible event)
+        </div>
+      </div>
+
+      <div class="card purple">
+        <h4>Key Probability Formulas</h4>
+        <div class="formula-box">
+          Addition Rule:      P(A ∪ B) = P(A) + P(B) – P(A ∩ B)
+          Complement:         P(A') = 1 – P(A)
+          Conditional:        P(B|A) = P(A ∩ B) / P(A)
+          Multiplication:     P(A ∩ B) = P(A) × P(B|A)
+          Independent events: P(A ∩ B) = P(A) × P(B)
+        </div>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">EXAMPLE</div>
+        <p>Two dice are rolled. Find P(sum = 9).</p>
+        <div class="solution">
+          Total outcomes = 36<br>
+          Favorable: (3,6),(4,5),(5,4),(6,3) = 4 outcomes<br>
+          P(sum=9) = 4/36 = <strong>1/9</strong>
+        </div>
+      </div>
+
+      <!-- DICE SIMULATOR -->
+      <div class="calc-box">
+        <h4>🎲 Dice Probability Calculator</h4>
+        <div class="calc-row">
+          <label>Target sum:</label>
+          <input class="calc-input" type="number" id="diceSum" placeholder="2–12" min="2" max="12">
+          <button class="calc-btn" onclick="calcDice()">Calculate</button>
+        </div>
+        <div class="calc-result" id="diceResult"></div>
+      </div>
+    </div>
+
+    <div class="topic-section" id="events">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(167,139,250,0.1)">🎯</div>
+        Types of Events
+      </div>
+
+      <div class="grid-2">
+        <div class="card purple">
+          <h4>Mutually Exclusive</h4>
+          <p>Two events that <strong>cannot occur simultaneously</strong>.</p>
+          <div class="formula-box">
+            P(A ∩ B) = 0
+            P(A ∪ B) = P(A) + P(B)
+          </div>
+          <p style="font-size:0.82rem;color:var(--muted)">Example: Getting Head AND Tail on one coin toss.</p>
+        </div>
+        <div class="card purple">
+          <h4>Independent Events</h4>
+          <p>Occurrence of one does <strong>not affect</strong> the other.</p>
+          <div class="formula-box">
+            P(A ∩ B) = P(A) × P(B)
+            P(B|A) = P(B)
+          </div>
+          <p style="font-size:0.82rem;color:var(--muted)">Example: Tossing a coin twice — 2nd toss independent of 1st.</p>
+        </div>
+      </div>
+
+      <div class="card purple">
+        <h4>Dependent Events</h4>
+        <p>The outcome of one event affects the probability of another (e.g., drawing without replacement).</p>
+        <div class="formula-box">
+          P(A and B) = P(A) × P(B|A)
+          
+          where P(B|A) = "probability of B given A already happened"
+        </div>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">EXAMPLE: Dependent Events</div>
+        <p>A bag has 6 red, 5 blue, 4 yellow balls. Draw 2 without replacement. Find P(red then blue).</p>
+        <div class="solution">
+          P(red 1st) = 6/15<br>
+          P(blue 2nd | red 1st) = 5/14<br>
+          P(red then blue) = (6/15) × (5/14) = 30/210 = <strong>1/7</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="topic-section" id="totalprob">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(167,139,250,0.1)">🌐</div>
+        Law of Total Probability
+      </div>
+
+      <div class="card purple">
+        <h4>The Theorem</h4>
+        <p>If {E₁, E₂, ..., Eₙ} is a partition of sample space S (mutually exclusive and exhaustive events), and A is any event, then:</p>
+        <div class="formula-box">
+          P(A) = P(E₁)·P(A|E₁) + P(E₂)·P(A|E₂) + ... + P(Eₙ)·P(A|Eₙ)
+          
+          P(A) = Σ P(Eᵢ) · P(A|Eᵢ)  for i = 1 to n
+        </div>
+        <div class="key-point purple">
+          <span class="kp-icon">💡</span>
+          <span>Think of it as: <em>"Add up all the ways A can happen, weighted by how likely each path is."</em></span>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">EXAMPLE</div>
+        <p>An executive takes train (P=0.5, late prob=0.1) or bus (P=0.5, late prob=0.2). What is P(late)?</p>
+        <div class="solution">
+          P(Late) = P(Train)·P(Late|Train) + P(Bus)·P(Late|Bus)<br>
+          = 0.5 × 0.1 + 0.5 × 0.2<br>
+          = 0.05 + 0.10 = <strong>0.15</strong>
+        </div>
+      </div>
+    </div>
+
+    <div class="topic-section" id="bayes">
+      <div class="topic-title">
+        <div class="topic-icon" style="background:rgba(167,139,250,0.1)">🔄</div>
+        Bayes' Theorem
+      </div>
+
+      <div class="card purple">
+        <h4>Statement</h4>
+        <p>Bayes' Theorem gives us the <strong>reverse probability</strong> — given that event A occurred, what is the probability that it came from partition Eᵢ?</p>
+        <div class="formula-box">
+          P(Eᵢ|A) = P(Eᵢ) · P(A|Eᵢ)
+                     ─────────────────────────────
+                     Σₖ P(Eₖ) · P(A|Eₖ)
+          
+          Numerator   = prior × likelihood
+          Denominator = Total Probability P(A)
+        </div>
+      </div>
+
+      <div class="card purple">
+        <h4>Intuition — The "Reverse Reasoning" Tool</h4>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num" style="background:var(--purple);color:var(--bg)">1</div>
+            <div class="step-body"><strong>You observe an outcome (A).</strong> Something happened.</div>
+          </div>
+          <div class="step">
+            <div class="step-num" style="background:var(--purple);color:var(--bg)">2</div>
+            <div class="step-body"><strong>There are multiple causes (E₁, E₂...)</strong> that could have led to A.</div>
+          </div>
+          <div class="step">
+            <div class="step-num" style="background:var(--purple);color:var(--bg)">3</div>
+            <div class="step-body"><strong>Bayes tells you:</strong> Given A happened, how likely is each cause?</div>
+          </div>
+        </div>
+        <div class="key-point purple">
+          <span class="kp-icon">🌟</span>
+          <span>This is the foundation of <strong>machine learning classifiers</strong> (Naive Bayes), spam filters, medical diagnosis, and AI decision-making!</span>
+        </div>
+      </div>
+
+      <div class="example-box">
+        <div class="ex-label">WORKED EXAMPLE: Bayes' Theorem</div>
+        <p>2 bags: Bag 1 has 3 red, 7 black; Bag 2 has 6 red, 4 black. A bag is chosen at random and a red ball drawn. What is the probability it came from Bag 1?</p>
+        <div class="solution">
+          P(Bag1) = P(Bag2) = 1/2<br>
+          P(Red|Bag1) = 3/10 = 0.3<br>
+          P(Red|Bag2) = 6/10 = 0.6<br><br>
+          P(Red) = (1/2)(0.3) + (1/2)(0.6) = 0.15 + 0.30 = 0.45<br><br>
+          P(Bag1|Red) = [(1/2)(0.3)] / 0.45<br>
+          = 0.15 / 0.45 = <strong>1/3 ≈ 0.333</strong>
+        </div>
+      </div>
+
+      <!-- BAYES CALCULATOR -->
+      <div class="calc-box">
+        <h4>🧮 Bayes' Theorem Calculator (2 hypotheses)</h4>
+        <div class="calc-row">
+          <label>P(H₁):</label>
+          <input class="calc-input" type="number" id="b_ph1" placeholder="e.g. 0.5" step="0.01" min="0" max="1">
+          <label>P(E|H₁):</label>
+          <input class="calc-input" type="number" id="b_peh1" placeholder="e.g. 0.3" step="0.01" min="0" max="1">
+        </div>
+        <div class="calc-row">
+          <label>P(H₂):</label>
+          <input class="calc-input" type="number" id="b_ph2" placeholder="e.g. 0.5" step="0.01" min="0" max="1">
+          <label>P(E|H₂):</label>
+          <input class="calc-input" type="number" id="b_peh2" placeholder="e.g. 0.6" step="0.01" min="0" max="1">
+          <button class="calc-btn" onclick="calcBayes()">Calculate</button>
+        </div>
+        <div class="calc-result" id="bayesResult"></div>
+      </div>
+
+      <!-- QUIZ UNIT 5 -->
+      <div class="quiz-section">
+        <h3>🎯 Unit V — Quick Quiz</h3>
+        <div class="quiz-q" id="qq11">
+          <p><strong>Q1.</strong> A fair coin is tossed 3 times. What is P(all heads)?</p>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="checkQ('qq11',this,'wrong')">A) 1/2</button>
+            <button class="quiz-opt" onclick="checkQ('qq11',this,'wrong')">B) 1/4</button>
+            <button class="quiz-opt" onclick="checkQ('qq11',this,'correct')">C) 1/8</button>
+            <button class="quiz-opt" onclick="checkQ('qq11',this,'wrong')">D) 3/8</button>
+          </div>
+          <div class="quiz-feedback" id="fb-qq11"></div>
+        </div>
+        <div class="quiz-q" id="qq12">
+          <p><strong>Q2.</strong> If P(A) = 0.4, P(B) = 0.3, and A &amp; B are mutually exclusive, P(A ∪ B) = ?</p>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="checkQ('qq12',this,'correct')">A) 0.7</button>
+            <button class="quiz-opt" onclick="checkQ('qq12',this,'wrong')">B) 0.12</button>
+            <button class="quiz-opt" onclick="checkQ('qq12',this,'wrong')">C) 0.58</button>
+            <button class="quiz-opt" onclick="checkQ('qq12',this,'wrong')">D) 1.0</button>
+          </div>
+          <div class="quiz-feedback" id="fb-qq12"></div>
+        </div>
+        <div class="quiz-q" id="qq13">
+          <p><strong>Q3.</strong> Bayes' Theorem is used to calculate:</p>
+          <div class="quiz-options">
+            <button class="quiz-opt" onclick="checkQ('qq13',this,'wrong')">A) Total outcomes</button>
+            <button class="quiz-opt" onclick="checkQ('qq13',this,'correct')">B) Reverse/posterior probability</button>
+            <button class="quiz-opt" onclick="checkQ('qq13',this,'wrong')">C) Sample space size</button>
+            <button class="quiz-opt" onclick="checkQ('qq13',this,'wrong')">D) Expected value</button>
+          </div>
+          <div class="quiz-feedback" id="fb-qq13"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<script>
+// ========== NAVIGATION ==========
+let activeUnit = 1;
+let openSubs = [1];
+
+function showUnit(n) {
+  document.querySelectorAll('.unit-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.sub-nav').forEach(s => s.classList.remove('open'));
+
+  document.getElementById('unit'+n).classList.add('active');
+  document.querySelectorAll('.unit-btn')[n-1].classList.add('active');
+  document.getElementById('sub'+n).classList.add('open');
+
+  activeUnit = n;
+  // Update progress
+  const prog = Math.min(100, n * 20);
+  document.getElementById('globalProgress').style.width = prog + '%';
+
+  // Close menu on mobile
+  if (window.innerWidth < 900) {
+    document.getElementById('sidebar').classList.remove('open');
+  }
+  window.scrollTo(0,0);
+}
+
+function toggleMenu() {
+  document.getElementById('sidebar').classList.toggle('open');
+}
+
+function toggleAcc(header) {
+  header.classList.toggle('open');
+  const body = header.nextElementSibling;
+  body.classList.toggle('open');
+}
+
+// ========== QUIZ ==========
+const quizAnswers = {
+  qq1: 'B) 97 is prime (check: 97 = 6×16+1, not divisible by 2,3,5,7)',
+  qq2: 'B) 19 = 16+2+1 = 10011₂',
+  qq3: 'B) log₁₀(1000) = log₁₀(10³) = 3',
+  qq4: 'B) T = AB/(A+B) = 150/25 = 6 days',
+  qq5: 'B) 3! = 6 arrangements',
+  qq6: 'B) 6C2 = 6!/(2!×4!) = 720/(2×24) = 15',
+  qq7: 'B) Each letter is shifted by +1: M→N, A→B, N→O, G→H, O→P = NBOQP',
+  qq8: 'B) p→q is False ONLY when p=True and q=False',
+  qq9: 'B) Need x–2 > 0, so x > 2 (strict, because √ is in denominator)',
+  qq10: 'B) This is a fundamental standard limit = 1',
+  qq11: 'C) P = (1/2)³ = 1/8',
+  qq12: 'A) Mutually exclusive: P(A∪B) = P(A)+P(B) = 0.4+0.3 = 0.7',
+  qq13: 'B) Bayes gives the posterior (reverse) probability'
+};
+
+function checkQ(qid, btn, result) {
+  const container = document.getElementById(qid);
+  const opts = container.querySelectorAll('.quiz-opt');
+  opts.forEach(o => { o.disabled = true; });
+  btn.classList.add(result);
+  const fb = document.getElementById('fb-'+qid);
+  fb.classList.add('show', result);
+  fb.textContent = (result === 'correct' ? '✅ Correct! ' : '❌ Wrong. ') + quizAnswers[qid];
+}
+
+// ========== CALCULATORS ==========
+function checkPrime() {
+  const n = parseInt(document.getElementById('primeInput').value);
+  const res = document.getElementById('primeResult');
+  if (!n || n < 2) { res.className='calc-result show'; res.textContent='Enter a number ≥ 2'; return; }
+  let isPrime = n > 1;
+  for (let i = 2; i <= Math.sqrt(n); i++) {
+    if (n % i === 0) { isPrime = false; break; }
+  }
+  res.className = 'calc-result show';
+  if (isPrime) {
+    res.textContent = `✅ ${n} IS a prime number. It has exactly 2 factors: 1 and ${n}.`;
+    res.style.borderColor = 'var(--green)';
+    res.style.color = 'var(--green)';
+  } else {
+    // Find factors
+    let factors = [];
+    for (let i = 2; i < n; i++) if (n % i === 0) factors.push(i);
+    res.textContent = `❌ ${n} is NOT prime. It is divisible by: ${factors.join(', ')}`;
+    res.style.borderColor = 'var(--pink)';
+    res.style.color = 'var(--pink)';
+  }
+}
+
+function toBinary() {
+  const n = parseInt(document.getElementById('binInput').value);
+  if (isNaN(n) || n < 0) return;
+  const bin = n.toString(2);
+  const vis = document.getElementById('binaryVisual');
+  const bitRow = document.getElementById('bitRow');
+  const res = document.getElementById('binResult');
+  vis.style.display = 'block';
+  bitRow.innerHTML = '';
+  for (let i = bin.length-1; i >= 0; i--) {
+    const bit = bin[i];
+    const pos = bin.length-1-i;
+    // We'll show MSB first
+  }
+  for (let i = 0; i < bin.length; i++) {
+    const bit = bin[i];
+    const power = bin.length-1-i;
+    const div = document.createElement('div');
+    div.className = 'bit-box' + (bit==='1' ? ' on' : '');
+    div.innerHTML = `<span class="bit-val">${bit}</span><span class="bit-pos">2^${power}</span>`;
+    bitRow.appendChild(div);
+  }
+  res.textContent = `${n} (decimal) = ${bin}₂ (binary) | ${bin.length} bits`;
+}
+
+function calcLog() {
+  const x = parseFloat(document.getElementById('logX').value);
+  const b = parseFloat(document.getElementById('logBase').value);
+  const res = document.getElementById('logResult');
+  if (isNaN(x) || isNaN(b) || x <= 0 || b <= 0 || b === 1) {
+    res.className='calc-result show'; res.textContent='Enter valid positive values. Base cannot be 1.'; return;
+  }
+  const result = Math.log(x) / Math.log(b);
+  res.className = 'calc-result show';
+  res.textContent = `log_${b}(${x}) = ${result.toFixed(6)}\n(Meaning: ${b}^${result.toFixed(4)} = ${x})`;
+}
+
+function checkLeap() {
+  const y = parseInt(document.getElementById('yearInput').value);
+  const res = document.getElementById('leapResult');
+  if (!y) return;
+  const isLeap = (y % 4 === 0 && y % 100 !== 0) || (y % 400 === 0);
+  res.className = 'calc-result show';
+  res.textContent = isLeap
+    ? `✅ ${y} IS a Leap Year (366 days, 2 odd days)`
+    : `❌ ${y} is NOT a Leap Year (365 days, 1 odd day)`;
+  res.style.color = isLeap ? 'var(--green)' : 'var(--pink)';
+}
+
+function calcAvg() {
+  const raw = document.getElementById('avgInput').value;
+  const nums = raw.split(',').map(s => parseFloat(s.trim())).filter(n => !isNaN(n));
+  const res = document.getElementById('avgResult');
+  if (!nums.length) { res.className='calc-result show'; res.textContent='Enter comma-separated numbers'; return; }
+  const sum = nums.reduce((a,b)=>a+b, 0);
+  const mean = sum / nums.length;
+  const gm = Math.pow(nums.reduce((a,b)=>a*b,1), 1/nums.length);
+  res.className = 'calc-result show';
+  res.textContent = `Count: ${nums.length} | Sum: ${sum}\nArithmetic Mean: ${mean.toFixed(4)}\nGeometric Mean: ${gm.toFixed(4)}`;
+}
+
+function calcWork() {
+  const a = parseFloat(document.getElementById('workA').value);
+  const b = parseFloat(document.getElementById('workB').value);
+  const res = document.getElementById('workResult');
+  if (!a || !b) return;
+  const t = (a*b)/(a+b);
+  res.className = 'calc-result show';
+  res.textContent = `Together: T = AB/(A+B) = (${a}×${b})/(${a}+${b}) = ${a*b}/${a+b} = ${t.toFixed(4)} days`;
+}
+
+function calcPerm() {
+  const n = parseInt(document.getElementById('permN').value);
+  const r = parseInt(document.getElementById('permR').value);
+  const res = document.getElementById('permResult');
+  if (isNaN(n)||isNaN(r)||r>n||n<0) { res.className='calc-result show'; res.textContent='Invalid input. Ensure 0 ≤ r ≤ n'; return; }
+  const fact = x => x<=1?1:x*fact(x-1);
+  const nPr = fact(n)/fact(n-r);
+  const nCr = fact(n)/(fact(r)*fact(n-r));
+  res.className = 'calc-result show';
+  res.textContent = `${n}P${r} = ${n}! / (${n}-${r})! = ${nPr}\n${n}C${r} = ${n}! / (${r}! × ${n-r}!) = ${nCr}`;
+}
+
+function cipherEncode() {
+  const text = document.getElementById('cipherText').value.toUpperCase();
+  const shift = parseInt(document.getElementById('cipherShift').value) || 3;
+  const encoded = text.split('').map(c => {
+    if (c >= 'A' && c <= 'Z') return String.fromCharCode(((c.charCodeAt(0)-65+shift)%26)+65);
+    return c;
+  }).join('');
+  const res = document.getElementById('cipherResult');
+  res.className = 'calc-result show';
+  res.textContent = `Encoded (shift ${shift}): ${encoded}`;
+}
+
+function cipherDecode() {
+  const text = document.getElementById('cipherText').value.toUpperCase();
+  const shift = parseInt(document.getElementById('cipherShift').value) || 3;
+  const decoded = text.split('').map(c => {
+    if (c >= 'A' && c <= 'Z') return String.fromCharCode(((c.charCodeAt(0)-65-shift+26)%26)+65);
+    return c;
+  }).join('');
+  const res = document.getElementById('cipherResult');
+  res.className = 'calc-result show';
+  res.textContent = `Decoded (shift ${shift}): ${decoded}`;
+}
+
+function calcDice() {
+  const target = parseInt(document.getElementById('diceSum').value);
+  const res = document.getElementById('diceResult');
+  if (target < 2 || target > 12) { res.className='calc-result show'; res.textContent='Sum must be between 2 and 12'; return; }
+  const ways = [];
+  let count = 0;
+  for (let i=1;i<=6;i++) for (let j=1;j<=6;j++) if (i+j===target) { ways.push(`(${i},${j})`); count++; }
+  res.className = 'calc-result show';
+  res.textContent = `P(sum=${target}) = ${count}/36 = ${(count/36).toFixed(4)}\nFavorable: ${ways.join(', ')}`;
+}
+
+function calcBayes() {
+  const ph1 = parseFloat(document.getElementById('b_ph1').value);
+  const peh1 = parseFloat(document.getElementById('b_peh1').value);
+  const ph2 = parseFloat(document.getElementById('b_ph2').value);
+  const peh2 = parseFloat(document.getElementById('b_peh2').value);
+  const res = document.getElementById('bayesResult');
+  if ([ph1,peh1,ph2,peh2].some(isNaN)) { res.className='calc-result show'; res.textContent='Fill all fields'; return; }
+  const totalP = ph1*peh1 + ph2*peh2;
+  const bh1 = (ph1*peh1)/totalP;
+  const bh2 = (ph2*peh2)/totalP;
+  res.className = 'calc-result show';
+  res.textContent = `P(E) = P(H₁)·P(E|H₁) + P(H₂)·P(E|H₂)\n    = ${ph1}×${peh1} + ${ph2}×${peh2} = ${totalP.toFixed(4)}\n\nP(H₁|E) = ${bh1.toFixed(4)} (${(bh1*100).toFixed(1)}%)\nP(H₂|E) = ${bh2.toFixed(4)} (${(bh2*100).toFixed(1)}%)`;
+}
+
+// Smooth scroll for sub-links
+document.querySelectorAll('.sub-link').forEach(link => {
+  link.addEventListener('click', e => {
+    e.preventDefault();
+    const id = link.getAttribute('href').slice(1);
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+});
+</script>
+</body>
+</html>
